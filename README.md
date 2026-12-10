@@ -1,19 +1,21 @@
-# FM-1 Shrink
+# FM-1 Squeeze
 
 **Make your M-VAVE FM-1 firmware fit its memory.**
 
+(Formerly called FM-1 Shrink. The old `shrink` command still works.)
+
 ▶ The video (2:55): https://youtu.be/WIYJnvlhR9w
-▶ How-to, two ways (we run it for you at aikellogg.com/#/shrink, or you run it): https://youtu.be/FVoRWq0BM4E
+▶ How-to, two ways (we run it for you at aikellogg.com/#/squeeze, or you run it): https://youtu.be/FVoRWq0BM4E
 
 The FM-1 is a small suitcase. A Felucca-style firmware gets about **560 KB for code**, **96 KB of RAM** and a
 **336 KB pool** for big buffers. Add a sound, a feature or a Big Screen, and the build stops with
 `region 'XIP' overflowed by 2132 bytes`, `region 'RAM' overflowed` or `pool headroom ... < 8192 B`.
 
-FM-1 Shrink builds your firmware with your own build, shows how full each part of the suitcase is (and what's
+FM-1 Squeeze builds your firmware with your own build, shows how full each part of the suitcase is (and what's
 biggest in it), then tries safe steps one at a time, rebuilding after each, until it fits.
 
 ```
-FM-1 Shrink 1.0.0: perf1 (felucca family)
+FM-1 Squeeze 1.0.0: perf1 (felucca family)
 
   As it is (does NOT fit, 60 s):
     Code (flash, XIP)    OVER by 2,132 B
@@ -26,7 +28,7 @@ FM-1 Shrink 1.0.0: perf1 (felucca family)
   It fits. What changed:
     - code for size (-Oz)
     edited: tools/build.py
-    the edits as a patch: fm1-shrink.patch
+    the edits as a patch: fm1-squeeze.patch
 ```
 *(PERF-1 1.1.0 by deamonSLINKY with FM-1 Big Screen added: 2,132 bytes too big, then 21 KB to spare.)*
 
@@ -47,25 +49,25 @@ advice, not an edit.
 
 ## No toolchain? We run it for you
 
-Send your firmware's repository on [aikellogg.com/#/shrink](https://aikellogg.com/#/shrink) ("Shrink my firmware"): we
-run FM-1 Shrink on it and email you the report, the patch and a test build to try. Free.
+Send your firmware's repository on [aikellogg.com/#/squeeze](https://aikellogg.com/#/squeeze) ("Squeeze my firmware"): we
+run FM-1 Squeeze on it and email you the report, the patch and a test build to try. Free.
 
 ## Use
 
 Run it where your firmware builds (it uses your toolchain, nothing else to install: Python 3 standard library).
 
 ```sh
-python3 fm1shrink.py report  path/to/firmware          # sizes only
-python3 fm1shrink.py shrink  path/to/firmware          # sizes, then the steps until it fits
-python3 fm1shrink.py shrink  path/to/firmware --deep   # features too
-python3 fm1shrink.py shrink  . --build "sh build_ble.sh"   # your own build command
+python3 fm1squeeze.py report  path/to/firmware          # sizes only
+python3 fm1squeeze.py squeeze path/to/firmware          # sizes, then the steps until it fits
+python3 fm1squeeze.py squeeze path/to/firmware --deep   # features too
+python3 fm1squeeze.py squeeze . --build "sh build_ble.sh"   # your own build command
 ```
 
 - **Felucca family** (a folder with `tools/build.py` and `firmware/app.ld`): runs `build.sh`, else `tools/build.py`.
 - **fm1-base apps** (a folder with `fm1.toml`, by Charles Vestal's [fm1-base](https://github.com/charlesvestal/fm1-base)):
   runs the repo's `build.sh`, else `fm1-base/tools/build.py <your app>`.
 
-Output: the log `fm1-shrink.log`, and in a git checkout `fm1-shrink.patch` with the edits. Switches passed by
+Output: the log `fm1-squeeze.log`, and in a git checkout `fm1-squeeze.patch` with the edits. Switches passed by
 environment (e.g. `EN_CDC=0`) are printed as the build line to use.
 
 ## Why
@@ -77,5 +79,5 @@ the only tool we know of made for this one constraint.
 ## Licence
 
 MIT. FM-1 and M-VAVE are M-VAVE's names; this is an independent tool. By Patrick Kellogg ·
-[aikellogg.com](https://aikellogg.com/#/shrink) · Support the Patrick Kellogg Foundation for the Performing Arts:
+[aikellogg.com](https://aikellogg.com/#/squeeze) · Support the Patrick Kellogg Foundation for the Performing Arts:
 [ko-fi.com/aikellogg](https://ko-fi.com/aikellogg)

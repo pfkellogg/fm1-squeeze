@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""FM-1 Shrink: make an M-VAVE FM-1 firmware fit its memory.
+"""FM-1 Squeeze: make an M-VAVE FM-1 firmware fit its memory.
 
 The FM-1 is a small suitcase: about 560 KB for code, 96 KB of RAM and a 336 KB pool for big buffers. When a
-firmware (yours, or yours plus a feature you're adding) no longer fits, FM-1 Shrink:
+firmware (yours, or yours plus a feature you're adding) no longer fits, FM-1 Squeeze:
 
   1. builds it with your own build and shows how full each part of the suitcase is (and what's biggest in it),
   2. tries safe steps, one more at a time, rebuilding after each, and stops at the first build that fits:
@@ -14,17 +14,17 @@ firmware (yours, or yours plus a feature you're adding) no longer fits, FM-1 Shr
 Works on the two FM-1 families: Felucca-style firmwares (tools/build.py + firmware/app.ld) and fm1-base apps
 (fm1.toml). Standard library only; uses the toolchain your firmware already builds with.
 
-  fm1shrink.py report  [DIR]           sizes only (one build)
-  fm1shrink.py shrink  [DIR] [--deep]  sizes, then the steps until it fits
+  fm1squeeze.py report  [DIR]           sizes only (one build)
+  fm1squeeze.py squeeze [DIR] [--deep] sizes, then the steps until it fits ("shrink" works too: its old name)
   options: --build "CMD"   your build command (default: sh build.sh, else python3 tools/build.py)
            --keep          keep the steps' edits even if nothing fit (default: put files back)
 
-MIT licence. https://github.com/pfkellogg/fm1-shrink  ·  aikellogg.com/#/shrink
+MIT licence. https://github.com/pfkellogg/fm1-squeeze  ·  aikellogg.com/#/squeeze
 """
 import os, re, shlex, shutil, struct, subprocess, sys, time
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 POOL_LEN, RAM_LEN = 0x54000, 96 * 1024
 
 
@@ -37,7 +37,7 @@ def family(root):
         return "felucca"
     if (root / "tools" / "build.py").exists():
         return "felucca"
-    sys.exit(f"fm1shrink: {root} doesn't look like an FM-1 firmware (no fm1.toml, no tools/build.py)")
+    sys.exit(f"fm1squeeze: {root} doesn't look like an FM-1 firmware (no fm1.toml, no tools/build.py)")
 
 
 def build_py(root, fam):
@@ -89,7 +89,7 @@ def default_build(root, fam):
     if fam == "fm1-base":
         bp = build_py(root, fam)
         if not bp:
-            sys.exit("fm1shrink: fm1-base not found (beside your app, or in it): clone it, or pass --build \"CMD\"")
+            sys.exit("fm1squeeze: fm1-base not found (beside your app, or in it): clone it, or pass --build \"CMD\"")
         top = bp.parent.parent.parent                 # fm1-base's build runs from the folder that holds fm1-base
         return [py, str(bp.relative_to(top)), os.path.relpath(root, top)], top
     return [py, "tools/build.py"], root
@@ -289,9 +289,9 @@ def toml_set(root, ed, key, value, applies):
     if not applies(t):
         return False
     if re.search(rf"^{key}\s*=", t, re.M):
-        ed.sub(p, rf"^{key}\s*=.*$", f"{key} = {value}    # fm1-shrink", count=1, flags=re.M)
+        ed.sub(p, rf"^{key}\s*=.*$", f"{key} = {value}    # fm1-squeeze", count=1, flags=re.M)
     else:
-        ed.sub(p, r"^(name\s*=.*\n)", rf"\g<1>{key} = {value}    # fm1-shrink\n", count=1, flags=re.M)
+        ed.sub(p, r"^(name\s*=.*\n)", rf"\g<1>{key} = {value}    # fm1-squeeze\n", count=1, flags=re.M)
     return True
 
 
@@ -320,7 +320,7 @@ def steps(root, fam, deep):
 
 def main(argv):
     args = list(argv)
-    if not args or args[0] in ("-h", "--help") or args[0] not in ("report", "shrink"):
+    if not args or args[0] in ("-h", "--help") or args[0] not in ("report", "squeeze", "shrink"):
         print(__doc__)
         return 0
     mode = args.pop(0)
@@ -338,9 +338,9 @@ def main(argv):
     cwd = root
     if cmd is None:
         cmd, cwd = default_build(root, fam)
-    log = root / "fm1-shrink.log"
-    log.write_text(f"fm1-shrink {VERSION}  {time.ctime()}  {root}  ({fam})\n")
-    print(f"FM-1 Shrink {VERSION}: {root.name} ({fam} family)\n  building with: {' '.join(cmd)}   (log: {log.name})")
+    log = root / "fm1-squeeze.log"
+    log.write_text(f"fm1-squeeze {VERSION}  {time.ctime()}  {root}  ({fam})\n")
+    print(f"FM-1 Squeeze {VERSION}: {root.name} ({fam} family)\n  building with: {' '.join(cmd)}   (log: {log.name})")
 
     since = time.time()
     ok, txt, secs = run_build(cwd, cmd, {}, log, root)
@@ -353,7 +353,7 @@ def main(argv):
         return 2
     if mode == "report" or fits(ok, s0):
         if fits(ok, s0):
-            print("\n  It fits. Nothing to shrink.")
+            print("\n  It fits. Nothing to squeeze.")
         return 0
 
     ed, env, done = Edit(), {}, []
@@ -377,8 +377,8 @@ def main(argv):
                 print(f"    build with: {' '.join(f'{k}={v}' for k, v in env.items())} {' '.join(cmd)}")
             diff = subprocess.run(["git", "diff"], cwd=root, capture_output=True, text=True).stdout
             if diff:
-                (root / "fm1-shrink.patch").write_text(diff)
-                print("    the edits as a patch: fm1-shrink.patch")
+                (root / "fm1-squeeze.patch").write_text(diff)
+                print("    the edits as a patch: fm1-squeeze.patch")
             return 0
     print("\n  Still doesn't fit with every step" + ("" if deep else " (try --deep: features off too)") + ".")
     show_top(s)
